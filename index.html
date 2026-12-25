@@ -217,12 +217,45 @@
 
     .text-button:hover { color: white; }
 
+    .flight-controls {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      margin-top: 16px;
+      color: #a4a8c3;
+      font-size: 11px;
+    }
+
+    .flight-controls[aria-hidden="false"] { display: flex; }
+
+    .steer-button {
+      display: grid;
+      width: 38px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid rgba(157, 184, 255, .28);
+      border-radius: 7px;
+      color: #dff9ff;
+      background: rgba(26, 35, 65, .68);
+      cursor: pointer;
+      font: inherit;
+      font-size: 16px;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .steer-button:hover, .steer-button:focus-visible {
+      border-color: rgba(125, 232, 255, .7);
+      background: rgba(48, 69, 108, .8);
+    }
+
+    .steer-button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
     .scene {
       position: absolute;
       z-index: -1;
       top: 50%;
-      right: -7.5%;
-      width: min(73vw, 890px);
+      right: -4%;
+      width: min(73vw, 890px, calc(100vh - 180px));
       aspect-ratio: 1;
       transform: translateY(-51%);
       pointer-events: none;
@@ -301,26 +334,103 @@
       transform: rotate(-17deg);
     }
 
-    .ship {
+    .comet-rider {
       position: absolute;
       z-index: 2;
-      top: 45%;
-      left: 9%;
-      width: 26%;
-      filter: drop-shadow(0 0 15px rgba(124, 230, 255, .6));
-      transform: rotate(-19deg);
-      animation: ship-float 5s ease-in-out infinite;
+      top: 35%;
+      left: 7%;
+      width: 39%;
+      filter: drop-shadow(0 0 20px rgba(124, 230, 255, .42));
+      transform: translateX(var(--steer-offset, 0px)) rotate(var(--steer-angle, -12deg));
+      animation: rider-hover 5s ease-in-out infinite;
     }
 
-    .ship-trail {
+    .flight-active .comet-rider {
+      animation-duration: 2.4s, 1.1s;
+      animation-name: rider-hover, rider-thrust;
+      animation-iteration-count: infinite, infinite;
+      animation-timing-function: ease-in-out, ease-in-out;
+    }
+
+    .comet-trail {
       position: absolute;
-      top: 51%;
-      left: -3%;
-      width: 34%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(105, 227, 255, .66), #e7fbff);
-      filter: blur(2px);
-      transform: rotate(-19deg);
+      top: 57%;
+      left: -6%;
+      width: 45%;
+      height: 3px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, rgba(126, 117, 255, .14), rgba(105, 227, 255, .8), #fff);
+      filter: blur(3px);
+      transform: rotate(-34deg);
+      box-shadow: 0 0 18px rgba(105, 227, 255, .35);
+      animation: trail-pulse 2.2s ease-in-out infinite;
+    }
+
+    .flight-active .comet-trail {
+      animation: trail-surge .7s ease-in-out infinite alternate;
+    }
+
+    .comet-trail::before,
+    .comet-trail::after {
+      position: absolute;
+      right: 12%;
+      height: 1px;
+      border-radius: 50%;
+      content: "";
+      background: linear-gradient(90deg, transparent, rgba(142, 128, 255, .8), #d9fbff);
+      box-shadow: 0 0 9px rgba(125, 232, 255, .65);
+      transform: rotate(-7deg);
+    }
+
+    .comet-trail::before {
+      top: -8px;
+      width: 72%;
+    }
+
+    .comet-trail::after {
+      top: 7px;
+      width: 48%;
+      opacity: .7;
+      transform: rotate(5deg);
+    }
+
+    .pilot-card {
+      position: absolute;
+      right: 7%;
+      bottom: 25%;
+      display: grid;
+      gap: 5px;
+      padding: 11px 14px;
+      border: 1px solid rgba(198, 205, 255, .16);
+      border-radius: 9px;
+      background: rgba(11, 14, 34, .58);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .14);
+      backdrop-filter: blur(8px);
+    }
+
+    .pilot-card strong {
+      color: #f0edff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+
+    .pilot-card span {
+      color: #91dff6;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: .16em;
+    }
+
+    .pilot-card span::before {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin: 0 6px 1px 0;
+      border-radius: 50%;
+      content: "";
+      background: #8af0c1;
+      box-shadow: 0 0 8px rgba(138, 240, 193, .8);
     }
 
     .scene-label {
@@ -393,9 +503,24 @@
 
     .toast.visible { opacity: 1; transform: translateY(0); }
 
-    @keyframes ship-float {
+    @keyframes rider-hover {
       0%, 100% { translate: 0 0; }
-      50% { translate: 0 -11px; }
+      50% { translate: 0 -8px; }
+    }
+
+    @keyframes rider-thrust {
+      0%, 100% { filter: drop-shadow(0 0 17px rgba(124, 230, 255, .42)); }
+      50% { filter: drop-shadow(0 0 30px rgba(124, 230, 255, .8)); }
+    }
+
+    @keyframes trail-pulse {
+      0%, 100% { opacity: .62; transform: rotate(-34deg) scaleX(.88); }
+      50% { opacity: 1; transform: rotate(-34deg) scaleX(1.08); }
+    }
+
+    @keyframes trail-surge {
+      from { opacity: .72; transform: rotate(-34deg) scaleX(.9); }
+      to { opacity: 1; transform: rotate(-34deg) scaleX(1.2); }
     }
 
     @keyframes star-drift { to { background-position: 290px -240px; } }
@@ -410,9 +535,11 @@
       .sector { display: none; }
       main { display: flex; min-height: 680px; align-items: flex-end; padding: 0 0 38px; }
       .copy { max-width: 540px; padding-bottom: 0; }
-      .scene { top: 5%; right: -28%; width: min(108vw, 680px); transform: none; }
+      .scene { top: 5%; right: -28%; width: min(108vw, 680px, calc(100vh - 120px)); transform: none; }
       h1 { font-size: clamp(58px, 12vw, 86px); }
       .intro { max-width: 345px; margin-top: 18px; font-size: 14px; }
+      .comet-rider { top: 30%; left: 5%; width: 43%; }
+      .pilot-card { right: 5%; bottom: 26%; padding: 9px 11px; }
       .bottom-bar { align-items: flex-start; flex-direction: column; gap: 18px; }
       .stats { width: 100%; justify-content: space-between; gap: 12px; }
       .hint { padding-bottom: 3px; }
@@ -423,7 +550,7 @@
       .brand-name { font-size: 12px; }
       .top-meta { letter-spacing: .1em; }
       main { min-height: 640px; }
-      .scene { top: 1%; right: -42%; width: 125vw; }
+      .scene { top: 1%; right: -42%; width: min(125vw, 520px, calc(100vh - 120px)); }
       .eyebrow { margin-bottom: 19px; }
       .intro { max-width: 310px; }
       .button { min-height: 49px; padding: 0 17px; }
@@ -433,6 +560,18 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+    @media (max-height: 620px) and (min-width: 600px) {
+      .app-shell { padding-top: 14px; padding-bottom: 12px; }
+      main { min-height: 0; padding: 10px 0; }
+      .copy { padding-bottom: 0; }
+      .eyebrow { margin-bottom: 14px; }
+      h1 { font-size: clamp(46px, 6.4vw, 70px); }
+      .intro { margin: 15px 0 18px; font-size: 13px; }
+      .button { min-height: 45px; }
+      .bottom-bar { padding-top: 14px; }
+      .scene { width: min(61vw, 700px, calc(100vh - 140px)); }
     }
   </style>
 </head>
@@ -460,28 +599,74 @@
         <div class="nebula"></div>
         <div class="orbit"></div>
         <div class="planet"></div>
-        <div class="ship-trail"></div>
-        <svg class="ship" viewBox="0 0 180 110" fill="none">
-          <path d="M18 72C44 42 94 18 153 12c-4 42-31 75-72 85-24 6-46-1-63-25Z" fill="#d9f7ff" stroke="#fff" stroke-width="2"/>
-          <path d="M51 79c23-30 52-47 99-61-8 35-30 58-62 69-14 5-27 2-37-8Z" fill="#719bc9"/>
-          <path d="M84 55c9-10 21-18 37-25-3 15-12 27-26 34-7-1-11-4-11-9Z" fill="#132445"/>
-          <path d="M54 85 24 102l11-29M65 91l-4 14 24-13" fill="#a58dff" stroke="#e9e2ff" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M18 72C6 79 4 86 5 94c10-4 18-11 20-20" fill="#74e9ff" opacity=".8"/>
-          <path d="m105 42 14 8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        <div class="comet-trail"></div>
+        <svg class="comet-rider" viewBox="0 0 260 200" fill="none">
+          <defs>
+            <linearGradient id="tail-gradient" x1="20" y1="170" x2="156" y2="119" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#8577ff" stop-opacity="0"/>
+              <stop offset=".68" stop-color="#7de8ff" stop-opacity=".48"/>
+              <stop offset="1" stop-color="#e2fbff"/>
+            </linearGradient>
+            <linearGradient id="comet-gradient" x1="103" y1="111" x2="194" y2="161" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#c5f7ff"/>
+              <stop offset=".35" stop-color="#76d9ee"/>
+              <stop offset=".7" stop-color="#887ae3"/>
+              <stop offset="1" stop-color="#51458f"/>
+            </linearGradient>
+            <linearGradient id="suit-gradient" x1="125" y1="72" x2="155" y2="121" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#ecf6ff"/>
+              <stop offset=".45" stop-color="#9bbce7"/>
+              <stop offset="1" stop-color="#586f9e"/>
+            </linearGradient>
+            <linearGradient id="visor-gradient" x1="130" y1="48" x2="153" y2="72" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#15304c"/>
+              <stop offset=".55" stop-color="#397a9e"/>
+              <stop offset="1" stop-color="#89eaff"/>
+            </linearGradient>
+          </defs>
+          <path d="M151 128C111 134 72 157 24 185c44-12 83-22 119-37 14-6 28-14 42-27l-34 7Z" fill="url(#tail-gradient)"/>
+          <path d="M91 145c7-23 27-43 52-50 24-7 48 3 62 22-4 23-22 42-49 48-26 6-52-1-65-20Z" fill="url(#comet-gradient)" stroke="#d4fbff" stroke-width="2"/>
+          <path d="M109 139c14-13 37-22 65-25-8 16-23 26-43 31-9 2-16 0-22-6Z" fill="#493f89" opacity=".56"/>
+          <path d="M113 119c5-7 10-12 16-16m31 41 13-9" stroke="#e9ffff" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+          <circle cx="112" cy="139" r="4" fill="#a9f6ff"/>
+          <circle cx="185" cy="119" r="3" fill="#cabaff"/>
+          <path d="m117 107 16 11-7 16-17-1-7-12 5-12 10-2Z" fill="#24375d"/>
+          <path d="m130 111 18 7 11 15-9 5-16-12-13-5 9-10Z" fill="url(#suit-gradient)" stroke="#eef8ff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="m125 120-15 12-9 10 7 6 13-7 13-12-9-9Z" fill="#829bc3" stroke="#d9efff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="m149 117 17-11 8-11 7 4-5 15-18 15-9-12Z" fill="url(#suit-gradient)" stroke="#eaf7ff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="m172 96 10-6 6 5-5 8-9 2" fill="#f3a98c" stroke="#ffe0cf" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M178 93 194 82m-16 12 18-4" stroke="#8deaff" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M117 103c-10-12-7-27 3-37 9-9 25-8 33 2 7 9 5 23-3 33l-8 12-25-10Z" fill="url(#suit-gradient)" stroke="#eef8ff" stroke-width="2"/>
+          <path d="m119 100 19 8 7-11-23-8-3 11Z" fill="#63799f"/>
+          <path d="M121 61c-2-12 6-23 18-25 13-2 23 7 23 19 0 10-7 19-17 22-11 3-21-3-24-16Z" fill="#d9efff" stroke="#fff" stroke-width="2"/>
+          <path d="M128 47c8-7 19-6 25 1 4 5 4 11 1 17-7 5-16 6-24 1-5-5-6-12-2-19Z" fill="url(#visor-gradient)" stroke="#a9f4ff" stroke-width="1.5"/>
+          <path d="m135 48 9-5" stroke="#d9ffff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+          <path d="M118 47c1-11 8-19 19-21 11-2 20 3 24 12-14-4-27-1-43 9Z" fill="#8deaff" opacity=".9"/>
+          <path d="m120 72-8 5-6 14 6 4 11-14m37-14 8 8 2 11-6 2-9-10" fill="#f3a98c" stroke="#ffe0cf" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="m111 135-13 10-7 9 5 5 15-5 10-10-10-9Zm41-4 12 13 9 5-3 7-13-2-15-12 10-11Z" fill="#e69a81" stroke="#ffe0cf" stroke-width="2" stroke-linejoin="round"/>
+          <path d="m126 82 12 7m-17-4 5 4" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+          <path d="m165 91 8 2-3 7-8-2" fill="#f3a98c"/>
+          <path d="m95 155-7 5m110-45 8-5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
         </svg>
+        <div class="pilot-card"><strong>NOVA VEGA</strong><span>COMET WRANGLER</span></div>
         <span class="scene-label">Kepler drift · 04.27 AU</span>
       </div>
 
       <section class="copy" aria-labelledby="headline">
         <div class="eyebrow">The universe is your track</div>
         <h1 id="headline">Chase the <span>unknown.</span></h1>
-        <p class="intro">Thread the cosmic currents, ride the comets, and see how far beyond the stars you can go.</p>
+        <p class="intro">Meet Nova Vega: a fearless comet wrangler steering wild cosmic currents on a trail of stardust.</p>
         <div class="actions">
           <button class="button" id="start-button" type="button">
             Start your run
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <button class="text-button" id="controls-button" type="button">How to play</button>
+        </div>
+        <div class="flight-controls" id="flight-controls" aria-hidden="true">
+          <button class="steer-button" id="steer-left" type="button" aria-label="Steer left">←</button>
+          <button class="steer-button" id="steer-right" type="button" aria-label="Steer right">→</button>
+          <span id="steer-readout" aria-live="polite">Use arrows or A / D to steer</span>
         </div>
       </section>
     </main>
@@ -499,7 +684,20 @@
 
   <script>
     const toast = document.querySelector("#toast");
+    const gameScreen = document.querySelector("main");
+    const rider = document.querySelector(".comet-rider");
+    const scene = document.querySelector(".scene");
+    const startButton = document.querySelector("#start-button");
+    const flightControls = document.querySelector("#flight-controls");
+    const steerReadout = document.querySelector("#steer-readout");
     let toastTimer;
+    let flightActive = false;
+    let steerOffset = 0;
+    let targetOffset = 0;
+    let steerDirection = 0;
+    let lastFrameTime = 0;
+    let animationFrame;
+    let steerKey = "";
 
     function showToast(message) {
       toast.textContent = message;
@@ -508,12 +706,94 @@
       toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2800);
     }
 
-    document.querySelector("#start-button").addEventListener("click", () => {
-      showToast("Engines online. Your next run is ready, pilot.");
+    function steer(direction) {
+      if (!flightActive) return;
+
+      targetOffset = clampOffset(targetOffset + direction * scene.clientWidth * .09);
+      steerReadout.textContent = direction < 0 ? "Banking left" : "Banking right";
+    }
+
+    function clampOffset(offset) {
+      const limit = scene.clientWidth * .18;
+      return Math.max(-limit, Math.min(limit, offset));
+    }
+
+    function animateFlight(timestamp) {
+      if (!flightActive) return;
+
+      const elapsed = lastFrameTime ? Math.min((timestamp - lastFrameTime) / 1000, .05) : 0;
+      lastFrameTime = timestamp;
+
+      if (steerDirection) {
+        targetOffset = clampOffset(targetOffset + steerDirection * scene.clientWidth * .55 * elapsed);
+      }
+
+      const easing = 1 - Math.exp(-elapsed * 10);
+      steerOffset += (targetOffset - steerOffset) * easing;
+      const bank = Math.max(-25, Math.min(25, (targetOffset - steerOffset) * .12 - steerDirection * 12));
+      rider.style.setProperty("--steer-offset", `${steerOffset}px`);
+      rider.style.setProperty("--steer-angle", `${-12 + bank}deg`);
+      animationFrame = window.requestAnimationFrame(animateFlight);
+    }
+
+    startButton.addEventListener("click", () => {
+      flightActive = !flightActive;
+      gameScreen.classList.toggle("flight-active", flightActive);
+      flightControls.setAttribute("aria-hidden", String(!flightActive));
+      startButton.firstChild.textContent = flightActive ? "End this run " : "Start your run ";
+
+      if (flightActive) {
+        lastFrameTime = 0;
+        animationFrame = window.requestAnimationFrame(animateFlight);
+        steerReadout.textContent = "Use arrows or A / D to steer";
+        showToast("Comet link established. Steer with ← → or A / D.");
+        return;
+      }
+
+      window.cancelAnimationFrame(animationFrame);
+      steerDirection = 0;
+      steerKey = "";
+      steerOffset = 0;
+      targetOffset = 0;
+      rider.style.setProperty("--steer-offset", "0px");
+      rider.style.setProperty("--steer-angle", "-12deg");
+      steerReadout.textContent = "Use arrows or A / D to steer";
+      showToast("Ride ended. Nova is ready for another run.");
     });
 
     document.querySelector("#controls-button").addEventListener("click", () => {
-      showToast("Steer with ← → or A / D. Keep clear of the asteroid belt.");
+      showToast("Start a run, then steer with ← → / A / D or the on-screen arrows.");
+    });
+
+    document.querySelector("#steer-left").addEventListener("click", () => steer(-1));
+    document.querySelector("#steer-right").addEventListener("click", () => steer(1));
+
+    document.addEventListener("keydown", event => {
+      if (!flightActive) return;
+      const key = event.key.toLowerCase();
+      if (key === "arrowleft" || key === "a") {
+        event.preventDefault();
+        steerDirection = -1;
+        steerKey = key;
+        steerReadout.textContent = "Banking left";
+      } else if (key === "arrowright" || key === "d") {
+        event.preventDefault();
+        steerDirection = 1;
+        steerKey = key;
+        steerReadout.textContent = "Banking right";
+      }
+    });
+
+    document.addEventListener("keyup", event => {
+      if (event.key.toLowerCase() === steerKey) {
+        steerDirection = 0;
+        steerKey = "";
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      steerDirection = 0;
+      steerKey = "";
     });
   </script>
 </body>
